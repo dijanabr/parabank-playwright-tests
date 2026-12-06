@@ -20,23 +20,23 @@
 | Automated check | `tests/bugs/knownIssues.spec.ts` – "BUG-01" |
 
 **Preconditions**
-- Customer **Marija T** (customer ID 12656) has account **14010** with a balance of $515.50.
-- Customer **Dijana B** has account **13566** and is logged in. She is not an owner of account 14010.
+- Customer A (customer ID 12656) owns account **14010** with a balance of $515.50.
+- Customer B owns account **13566** and is logged in. Customer B does not own account 14010.
 
 **Steps to reproduce**
-1. Logged in as Dijana B, open `http://localhost:8080/parabank/activity.htm?id=14010`.
+1. Logged in as customer B, open `http://localhost:8080/parabank/activity.htm?id=14010`.
 2. Open DevTools → Console and send the same request the Transfer Funds page sends:
    ```js
    fetch('/parabank/services_proxy/bank/transfer?fromAccountId=14010&toAccountId=13566&amount=500', { method: 'POST' })
      .then(r => r.text()).then(console.log)
    ```
 3. Open `activity.htm?id=14010` again.
-4. Log in as Marija T and open **Accounts Overview** and the account activity.
+4. Log in as customer A and open **Accounts Overview** and the account activity.
 
 **Actual result**
-- Step 1: Dijana B sees Marija T's **Account Details** page: account number, type, balance ($515.50) and activity. The API response behind the page (`GET …/accounts/14010`) contains `customerId: 12656`.
+- Step 1: customer B sees customer A's **Account Details** page: account number, type, balance ($515.50) and activity. The API response behind the page (`GET …/accounts/14010`) contains `customerId: 12656`.
 - Step 2: the response is `200 OK` – "Successfully transferred $500 from account #14010 to account #13566".
-- Steps 3–4: Marija T's balance is now **$15.50**; $500 moved to Dijana B's account without Marija's action.
+- Steps 3–4: account 14010 now has **$15.50**; $500 moved to account 13566 without customer A's action.
 
 **Expected result**
 - Step 1: access to an account that does not belong to the logged-in customer is denied (e.g. an error page or redirect, `403 Forbidden` from the API).
@@ -44,8 +44,7 @@
 - No balance changes.
 
 **Evidence**
-- Screenshots: `docs/evidence/bug-01-other-account-details.png` (page + network response with `customerId: 12656`), `bug-01-console-transfer.png`, `bug-01-balance-after.png`, `bug-01-victim-activity.png`
-- Video: `docs/evidence/bug-01.mp4`
+Screenshots: [GitHub issue #1](https://github.com/dijanabr/parabank-playwright-tests/issues/1)
 
 **Impact**
 Any logged-in customer can read other customers' account data and move their money only by changing the account number in the request. This is broken access control (OWASP Top 10 – A01) and the most serious type of defect for a bank: direct financial loss and exposure of customer data.
@@ -90,9 +89,8 @@ The automated tests also call the REST API (`/services/bank/...`) without any lo
 - No balance changes.
 
 **Evidence**
-- Screenshots: `docs/evidence/bug-02-balances-before.png`, `bug-02-confirmation.png`, `bug-02-balances-after.png`
-- Network: `POST …/services_proxy/bank/transfer?fromAccountId=13566&toAccountId=13899&amount=-50` → `200 OK` (`docs/evidence/bug-02-network.png`)
-- Video: `docs/evidence/bug-02.mp4`
+Screenshots: [GitHub issue #2](https://github.com/dijanabr/parabank-playwright-tests/issues/2)
+- Network: `POST …/services_proxy/bank/transfer?fromAccountId=13566&toAccountId=13899&amount=-50` → `200 OK`
 
 **Impact**
 There is no validation of the amount sign, neither in the UI nor in the API. A negative amount turns a payment *to* an account into a withdrawal *from* it, so the transfer moves money in the opposite direction from what the customer sees in the form. Combined with BUG-01, a negative amount could also be used to pull money from another customer's account.

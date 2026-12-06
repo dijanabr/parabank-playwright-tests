@@ -84,6 +84,7 @@ docker run --rm --ipc=host --network qa -e TEST_ENV=docker -v "${PWD}/playwright
 ## Notes
 - The public demo returned HTTP 500 on most pages on 4–5 Dec 2026, so manual testing was done on the official `parasoft/parabank` Docker image.
 - Mobile was checked manually: ParaBank is not responsive (fixed-width layout), so there are no mobile test runs.
+- ParaBank occasionally rejects a registration ("This username already exists") for a new, unique username, more often when several customers register at the same time. CI retries a failed test once, so such a case is shown as flaky in the report.
 
 ## With more time
 - Add a small API client for test data setup and data checks (create accounts, read balances), so UI tests use the UI only for the flow under test and run faster.
