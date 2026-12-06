@@ -184,4 +184,4 @@ Status values: Pass · Fail · Blocked · Not run
 **Status:** Fail – BUG-01
 
 ---
-**Automated coverage:** TC-01 and TC-02 → `tests/ui/transferFunds.spec.ts` · TC-02 and TC-03 (data level, via API) → `tests/api/transferFunds.spec.ts` · TC-12 and TC-07 → `tests/bugs/` (BUG-01, BUG-02)
+**Automated coverage:** TC-01 and TC-02 → `tests/ui/transferFunds.spec.ts` · TC-02, TC-03 and TC-04 (data level, via API, decimal amount 25.50) → `tests/api/transferFunds.spec.ts` · TC-12 and TC-07 → `tests/bugs/` (BUG-01, BUG-02)
