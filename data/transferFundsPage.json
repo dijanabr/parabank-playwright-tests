@@ -1,0 +1,12 @@
+{
+    "amounts": {
+        "valid": 50,
+        "decimal": 25.5,
+        "negative": -50
+    },
+    "messages": {
+        "title": "Transfer Complete!",
+        "apiSuccessPrefix": "Successfully transferred",
+        "errorTitle": "Error!"
+    }
+}

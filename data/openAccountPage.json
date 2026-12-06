@@ -1,0 +1,10 @@
+{
+    "accountType": "SAVINGS",
+    "apiAccountTypes": {
+        "CHECKING": 0,
+        "SAVINGS": 1
+    },
+    "messages": {
+        "title": "Account Opened!"
+    }
+}

@@ -1,0 +1,11 @@
+{
+    "public": {
+        "baseURL": "https://parabank.parasoft.com/parabank/"
+    },
+    "local": {
+        "baseURL": "http://localhost:8080/parabank/"
+    },
+    "docker": {
+        "baseURL": "http://parabank:8080/parabank/"
+    }
+}

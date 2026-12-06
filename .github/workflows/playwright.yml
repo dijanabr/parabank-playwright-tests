@@ -1,0 +1,67 @@
+name: Playwright tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Where ParaBank runs
+        type: choice
+        options: [docker, public]
+        default: docker
+
+permissions:
+  contents: write
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      TEST_ENV: ${{ github.event.inputs.environment || 'docker' }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Build Docker image (tests + dependencies + browsers)
+        run: docker build -t parabank-tests .
+
+      - name: Start ParaBank in Docker and wait until it responds
+        if: env.TEST_ENV == 'docker'
+        run: |
+          docker network create qa
+          docker run -d --name parabank --network qa -p 8080:8080 parasoft/parabank
+          timeout 120 bash -c 'until curl -sf http://localhost:8080/parabank/index.htm > /dev/null; do sleep 3; done'
+
+      - name: Run tests in Docker
+        run: |
+          NETWORK=""
+          if [ "$TEST_ENV" = "docker" ]; then NETWORK="--network qa"; fi
+          docker run --rm --init --ipc=host $NETWORK -e TEST_ENV=$TEST_ENV \
+            -v ${{ github.workspace }}/playwright-report:/app/playwright-report \
+            -v ${{ github.workspace }}/test-results:/app/test-results \
+            parabank-tests
+
+      - name: Fix ownership of results created by Docker
+        if: always()
+        run: sudo chown -R "$(id -u):$(id -g)" playwright-report test-results || true
+
+      - name: Publish report to GitHub Pages
+        if: always() && github.ref == 'refs/heads/main'
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_branch: gh-pages
+          publish_dir: playwright-report
+
+      - name: Upload Playwright report and test results
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-results
+          path: |
+            playwright-report
+            test-results
+          retention-days: 14

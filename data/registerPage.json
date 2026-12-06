@@ -1,0 +1,18 @@
+{
+    "user": {
+        "firstName": "Test",
+        "lastNamePrefix": "User",
+        "street": "1 Test Street",
+        "city": "Skopje",
+        "state": "MK",
+        "zipCode": "1000",
+        "phone": "070123456",
+        "ssn": "123-45-6789",
+        "usernamePrefix": "qa_",
+        "password": "Test1234!"
+    },
+    "messages": {
+        "welcomePrefix": "Welcome",
+        "success": "Your account was created successfully. You are now logged in."
+    }
+}

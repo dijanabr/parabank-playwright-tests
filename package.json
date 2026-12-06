@@ -1,0 +1,19 @@
+{
+    "name": "parabank-playwright-tests",
+    "version": "1.0.0",
+    "description": "QA challenge: manual test cases, Playwright E2E (UI) and API tests, and bug reports for the ParaBank demo app",
+    "scripts": {
+        "test": "playwright test",
+        "test:local": "cross-env TEST_ENV=local playwright test",
+        "test:ui": "playwright test tests/ui",
+        "test:api": "playwright test tests/api",
+        "test:bugs": "playwright test tests/bugs",
+        "report": "playwright show-report"
+    },
+    "devDependencies": {
+        "@playwright/test": "1.65.2",
+        "@types/node": "^26.6.5",
+        "cross-env": "^7.0.3",
+        "typescript": "^5.7.0"
+    }
+}
