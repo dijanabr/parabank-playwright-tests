@@ -9,7 +9,8 @@ Manual test cases, Playwright E2E (UI) and API tests, and bug reports for the [P
 | | Where |
 | --- | --- |
 | Test cases – Transfer Funds (12, executed manually) | [TEST_CASES.md](TEST_CASES.md) |
-| Bug reports (2) and other findings | [FINDINGS.md](FINDINGS.md) · [GitHub Issues](../../issues) |
+| Bug reports (2) | [GitHub Issues](../../issues) – #1, #2 |
+| Other findings and a summary of the bugs | [FINDINGS.md](FINDINGS.md) |
 | E2E (UI) tests (3) | `tests/ui/` |
 | API test (1) | `tests/api/` |
 | Tests that reproduce the reported bugs | `tests/bugs/` |
@@ -49,18 +50,18 @@ fixtures/    parabankFixtures.ts – test customers, sign-in, accounts and page 
 tests/       ui, api and bugs
 ```
 
-**Locators:** `getByRole` for buttons, links and headings; form fields by ID because they have no `<label>`; table rows and cells by tr/td.
+**Locators:** `getByRole` for buttons, links and headings; form fields by ID because they have no `<label>`; table rows and cells by `tr`/`td`.
 
 **Fixtures:** each test gets its page already open. A new customer is registered through the UI, logs out and signs in through the login form, so every test starts from a real sign-in. The Transfer Funds fixture also opens a second account first.
 
 **Test data**
-- A new customer per test with a unique username, so tests are independent, run in parallel and work the same on every environment.
+- A new customer per test with a unique username, so tests are independent, run in any order and work the same on every environment.
 - Static values in JSON per page (`data/`).
 - No cleanup: ParaBank has no API or UI to delete customers or accounts, and "Clean database" on the Admin page wipes the whole shared demo. In CI every run starts a new ParaBank container with a clean database.
 
 **Environments:** one variable switches the whole suite – `TEST_ENV` = `public` (default) | `local` | `docker`. The URLs are in `data/environments.json`.
 
-**Bugs and known issues:** each reported bug has a GitHub issue, a report in FINDINGS.md and a test in `tests/bugs/` marked with `test.fail()`. The suite stays green while the bug exists and flags the test once it is fixed. The issue links are kept in `data/knownIssues.json` and shown in the HTML report. Smaller findings are listed in FINDINGS.md without issues.
+**Bugs and known issues:** each reported bug has a GitHub issue with the full report and screenshots, a line in FINDINGS.md and a test in `tests/bugs/` marked with `test.fail()`. The suite stays green while the bug exists and flags the test once it is fixed. The issue links are kept in `data/knownIssues.json` and shown in the HTML report. Smaller findings are listed in FINDINGS.md without issues.
 
 ## Extras: Docker, CI and report
 
@@ -82,7 +83,7 @@ docker run --rm --ipc=host --network qa -e TEST_ENV=docker -v "${PWD}/playwright
 ```
 
 ## Notes
-- The public demo returned HTTP 500 on most pages on 4–5 Dec 2026, so manual testing was done on the official `parasoft/parabank` Docker image.
+- The public demo returned HTTP 500 on most pages on 4–5 Dec 2026, so manual testing was done on the official `parasoft/parabank` Docker image. Both bugs were confirmed on the public demo on 6 Dec 2026.
 - Mobile was checked manually: ParaBank is not responsive (fixed-width layout), so there are no mobile test runs.
 - ParaBank occasionally rejects a registration ("This username already exists") for a new, unique username, more often when several customers register at the same time. CI retries a failed test once, so such a case is shown as flaky in the report.
 

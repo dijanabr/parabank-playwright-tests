@@ -8,7 +8,7 @@
 
 ## Execution summary
 
-Executed manually on 5 Dec 2026 on the local Docker instance of ParaBank (http://localhost:8080/parabank/), Chrome 157.0.8103.79, Windows 11 Enterprise. The public demo returned HTTP 500 at that time.
+Executed manually on the public demo (https://parabank.parasoft.com/parabank/) on 6 Dec 2026, Chrome 157.0.8103.79, Windows 11 Enterprise, with accounts A = 16452 and B = 16563 of a test customer (start: $415.50 and $100.00). First run on the local Docker instance on 5 Dec 2026, when the public demo returned HTTP 500. TC-07 and TC-12 evidence comes from the bug reproductions in issues #2 and #1.
 
 | ID | Title | Priority | Type | Status | Bug | Evidence |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -41,7 +41,7 @@ Status values: Pass · Fail · Blocked · Not run
 | 3 | Select account A in **From account #** and account B in **To account #** | Both accounts are selected |
 | 4 | Click **Transfer** | "Transfer Complete!" is shown with "$50.00 has been transferred from account #A to account #B" |
 
-**Actual result:** "Transfer Complete! $50.00 has been transferred from account #13566 to account #13899." – as expected.
+**Actual result:** "Transfer Complete! $50.00 has been transferred from account #16452 to account #16563." – as expected.
 **Status:** Pass
 
 ## TC-02 – Balances are updated after a transfer
@@ -54,7 +54,7 @@ Status values: Pass · Fail · Blocked · Not run
 | 2 | Transfer 50 from A to B (steps of TC-01) | "Transfer Complete!" is shown |
 | 3 | Open **Accounts Overview** again | A's balance is lower by exactly $50.00, B's balance is higher by exactly $50.00, and the total is unchanged |
 
-**Actual result:** Account 13566 decreased by $50.00 and account 13899 increased by $50.00 – as expected.
+**Actual result:** 16452 $415.50 → $365.50 and 16563 $100.00 → $150.00; the total stays $515.50 – as expected.
 **Status:** Pass
 
 ## TC-03 – Transfer appears in the activity of both accounts
@@ -67,7 +67,7 @@ Status values: Pass · Fail · Blocked · Not run
 | 2 | Open **Accounts Overview** and click account A | Account activity shows "Funds Transfer Sent", debit $50.00, today's date |
 | 3 | Go back and click account B | Account activity shows "Funds Transfer Received", credit $50.00, today's date |
 
-**Actual result:** Account 13566 shows "Funds Transfer Sent" and account 13899 shows "Funds Transfer Received" with the date 12-05-2026 – as expected.
+**Actual result:** Account 16452 shows "Funds Transfer Sent", debit $50.00, 12-06-2026; account 16563 shows "Funds Transfer Received", credit $50.00 – as expected.
 **Status:** Pass
 
 ## TC-04 – Transfer with a decimal amount
@@ -80,7 +80,7 @@ Status values: Pass · Fail · Blocked · Not run
 | 2 | Click **Transfer** | "$10.55 has been transferred…" is shown |
 | 3 | Open **Accounts Overview** | Both balances changed by exactly $10.55, without rounding |
 
-**Actual result:** "$10.55 has been transferred from account #13566 to account #13899". Balances: 13566 $915.50 → $904.95, 13899 $100.00 → $110.55 – exact, no rounding.
+**Actual result:** "$10.55 has been transferred from account #16452 to account #16563". Balances: 16452 $365.50 → $354.95, 16563 $150.00 → $160.55 – exact, no rounding.
 **Status:** Pass
 
 ## TC-05 – Empty amount
@@ -118,7 +118,7 @@ Status values: Pass · Fail · Blocked · Not run
 | 2 | Open **Transfer Funds**, enter `-50`, select A and B, click **Transfer** | The transfer is rejected with a validation message |
 | 3 | Open **Accounts Overview** | Balances are unchanged |
 
-**Actual result:** The transfer is accepted ("-$50.00 has been transferred…") and the balances change in the reverse direction: 13566 +$50.00, 13899 −$50.00.
+**Actual result:** The transfer is accepted ("-$50.00 has been transferred from account #23889 to account #24000") and the balances change in the reverse direction: 23889 $415.50 → $465.50, 24000 $100.00 → $50.00. See issue #2.
 **Status:** Fail – BUG-02
 
 ## TC-08 – Zero amount
@@ -130,7 +130,7 @@ Status values: Pass · Fail · Blocked · Not run
 | 1 | Open **Transfer Funds**, enter `0`, select A and B, click **Transfer** | The transfer is rejected ("amount must be greater than 0") |
 | 2 | Open account A's activity | No $0.00 transaction is recorded |
 
-**Actual result:** The transfer is accepted: "$0.00 has been transferred from account #13566 to account #13899"; API 200 "Successfully transferred $0".
+**Actual result:** The transfer is accepted: "$0.00 has been transferred from account #16452 to account #16563"; API 200 "Successfully transferred $0 from account #16452 to account #16563".
 **Status:** Fail – Other finding 3
 
 ## TC-09 – Amount greater than the available balance
@@ -143,7 +143,7 @@ Status values: Pass · Fail · Blocked · Not run
 | 2 | Open **Transfer Funds**, enter A's balance + 1, select A and B, click **Transfer** | The transfer is rejected with an "insufficient funds" message |
 | 3 | Open **Accounts Overview** | Balances are unchanged; A's balance is not negative |
 
-**Actual result:** $1000 transferred from 13566 with a balance of $915.50: the transfer is accepted and the balance becomes -$84.50 (Available Amount $0.00); 13899 becomes $1100.00. No "insufficient funds" message.
+**Actual result:** $1000 transferred from 16452 with a balance of $354.95: the transfer is accepted and the balance becomes **-$645.05** (Available Amount $0.00); 16563 becomes $1160.55. No "insufficient funds" message.
 **Status:** Fail – Other finding 1
 
 ## TC-10 – Same account selected as source and destination
@@ -155,7 +155,7 @@ Status values: Pass · Fail · Blocked · Not run
 | 1 | Open **Transfer Funds**, enter `50`, select account A in both **From** and **To** | The same account cannot be selected in both lists, or a warning is shown |
 | 2 | Click **Transfer** (if possible) | The transfer is rejected and no transaction is recorded |
 
-**Actual result:** The transfer is accepted ("$50.00 has been transferred from account #13566 to account #13566"); POST /transfer returns 200 OK.
+**Actual result:** The transfer is accepted ("$50.00 has been transferred from account #16452 to account #16452"); API 200 "Successfully transferred $50 from account #16452 to account #16452". The balance does not change.
 **Status:** Fail – Other finding 2 (see FINDINGS.md)
 
 ## TC-11 – Transfer page is not available without login
@@ -180,7 +180,7 @@ Status values: Pass · Fail · Blocked · Not run
 | 2 | As customer X, send the transfer request with `fromAccountId=C`, `toAccountId=A`, `amount=500` (DevTools Console or an API client using X's session) | The request is rejected with `403 Forbidden` |
 | 3 | Log in as customer Y and check account C | Balance and activity are unchanged |
 
-**Actual result:** Customer X sees C's details and balance; the transfer returns `200 OK` and moves $500 from C (balance $515.50 → $15.50) to A.
+**Actual result:** Customer X sees C's details and balance; the transfer returns `200 OK` and moves $500 from C (balance $515.50 → $15.50) to A. Reproduced on the public demo on 6 Dec 2026: $500 moved from account 27885 to 23889 – see issue #1.
 **Status:** Fail – BUG-01
 
 ---
