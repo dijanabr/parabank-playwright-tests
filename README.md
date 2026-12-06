@@ -83,13 +83,15 @@ docker run --rm --ipc=host --network qa -e TEST_ENV=docker -v "${PWD}/playwright
 ```
 
 ## Notes
-- - The public demo returned HTTP 500 on most pages on 4–5 Dec 2026, so testing started on the official `parasoft/parabank` Docker image. The test cases were re-run and both bugs confirmed on the public demo on 6 Dec 2026.
+- The public demo returned HTTP 500 on most pages on 4–5 Dec 2026, so testing started on the official `parasoft/parabank` Docker image. The test cases were re-run and both bugs confirmed on the public demo on 6 Dec 2026.
 - Mobile was checked manually: ParaBank is not responsive (fixed-width layout), so there are no mobile test runs.
 - ParaBank occasionally rejects a registration ("This username already exists") for a new, unique username, more often when several customers register at the same time. CI retries a failed test once, so such a case is shown as flaky in the report.
 - A manual CI run against the public demo is possible but not stable: on 6 Dec 2026 it took 6 minutes and 4 tests failed and 3 were flaky (on registration and slow page loads) because the shared demo is slow and under load. The default CI run uses a fresh ParaBank container.
 
 ## With more time
-- Add a small API client for test data setup and data checks (create accounts, read balances), so UI tests use the UI only for the flow under test and run faster.
-- Add tests for Bill Pay and Request Loan, and accessibility checks.
-- Run a smoke set on every pull request and the full regression nightly.
-- In a real project, run the tests in the application's own pipeline against an environment built from the pull request.
+- **Test data through the API:** a small API client to create accounts and read balances, so UI tests use the UI only for the flow under test and run faster.
+- **More stable locators:** agree with the developers on `data-testid` attributes for the form fields and the accounts table, then replace the ID and `tr`/`td` locators.
+- **CI in a real project:** run the tests in the application's own pipeline against an environment built from each pull request: `@smoke` tests on Chromium on every pull request for fast feedback, the full suite on Chromium on merge to `main`, and a scheduled nightly run of all tests on all browsers, so a fresh report is ready when the team starts.
+- **Docker Compose:** start ParaBank and the tests with one command, the same locally and in CI, instead of separate `docker run` steps.
+- **Code quality:** ESLint with the Playwright plugin and a type-check step (`tsc --noEmit`) in CI.
+- **More coverage:** Bill Pay and Request Loan.
