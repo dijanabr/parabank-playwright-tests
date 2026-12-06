@@ -49,7 +49,7 @@ fixtures/    parabankFixtures.ts – test customers, sign-in, accounts and page 
 tests/       ui, api and bugs
 ```
 
-**Locators:** `getByRole` for buttons, links, headings and table cells; form fields by ID because they have no `<label>`; table rows and cells by tr/td.
+**Locators:** `getByRole` for buttons, links and headings; form fields by ID because they have no `<label>`; table rows and cells by tr/td.
 
 **Fixtures:** each test gets its page already open. A new customer is registered through the UI, logs out and signs in through the login form, so every test starts from a real sign-in. The Transfer Funds fixture also opens a second account first.
 

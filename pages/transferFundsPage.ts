@@ -2,10 +2,10 @@ import { Locator, Page, expect } from '@playwright/test';
 import BasePage from './basePage';
 
 export default class TransferFundsPage extends BasePage {
-    public amountInput: Locator;
-    public fromAccountSelect: Locator;
-    public toAccountSelect: Locator;
-    public transferButton: Locator;
+    private amountInput: Locator;
+    private fromAccountSelect: Locator;
+    private toAccountSelect: Locator;
+    private transferButton: Locator;
     public resultTitle: Locator;
     public amountResult: Locator;
     public fromAccountResult: Locator;

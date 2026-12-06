@@ -8,14 +8,13 @@ import TransferFundsPage from '../pages/transferFundsPage';
 import registerData from '../data/registerPage.json';
 import knownIssues from '../data/knownIssues.json';
 
-export type Account = {
+type Account = {
     id: number;
     balance: number;
 };
 
-type pages = {
+type ParabankFixtures = {
     newUser: UserData;
-    landingPage: LandingPage;
     registerPage: RegisterPage;
     registeredUser: UserData;
     signIn: UserData;
@@ -37,41 +36,28 @@ function generateUser(): UserData {
     };
 }
 
-async function registerCustomer(page: Page): Promise<UserData> {
-    const user = generateUser();
+async function openRegisterPage(page: Page): Promise<RegisterPage> {
     const landingPage = new LandingPage(page);
-    const registerPage = new RegisterPage(page);
-
     await landingPage.open();
     await landingPage.clickElement(landingPage.registerLink);
+    return new RegisterPage(page);
+}
+
+async function registerCustomer(page: Page): Promise<UserData> {
+    const user = generateUser();
+    const registerPage = await openRegisterPage(page);
     await registerPage.register(user);
     await expect(registerPage.pageTitle).toHaveText(`${registerData.messages.welcomePrefix} ${user.username}`);
-
     return user;
 }
 
-async function getFirstAccount(page: Page): Promise<Account> {
-    const accountsOverviewPage = new AccountsOverviewPage(page);
-    await accountsOverviewPage.open();
-    const id = await accountsOverviewPage.getFirstAccountId();
-
-    return { id, balance: await accountsOverviewPage.getBalance(id) };
-}
-
-export const test = base.extend<pages>({
+export const test = base.extend<ParabankFixtures>({
     newUser: async ({}, use) => {
         await use(generateUser());
     },
 
-    landingPage: async ({ page }, use) => {
-        const landingPage = new LandingPage(page);
-        await landingPage.open();
-        await use(landingPage);
-    },
-
-    registerPage: async ({ page, landingPage }, use) => {
-        await landingPage.clickElement(landingPage.registerLink);
-        await use(new RegisterPage(page));
+    registerPage: async ({ page }, use) => {
+        await use(await openRegisterPage(page));
     },
 
     registeredUser: async ({ page }, use) => {
@@ -81,8 +67,7 @@ export const test = base.extend<pages>({
     },
 
     signIn: async ({ page, registeredUser }, use) => {
-        const landingPage = new LandingPage(page);
-        await landingPage.signIn(registeredUser.username, registeredUser.password);
+        await new LandingPage(page).signIn(registeredUser.username, registeredUser.password);
         await use(registeredUser);
     },
 
@@ -98,16 +83,17 @@ export const test = base.extend<pages>({
         await use(openAccountPage);
     },
 
-    twoAccounts: async ({ page, signIn }, use) => {
-        void signIn;
-        const openAccountPage = new OpenAccountPage(page);
-        await openAccountPage.open();
+    twoAccounts: async ({ openAccountPage, accountsOverviewPage }, use) => {
         await openAccountPage.openAccount('CHECKING');
-        const toAccountId = await openAccountPage.getNewAccountId();
+        const toId = await openAccountPage.getNewAccountId();
 
-        const from = await getFirstAccount(page);
-        const toBalance = await new AccountsOverviewPage(page).getBalance(toAccountId);
-        await use({ from, to: { id: toAccountId, balance: toBalance } });
+        await accountsOverviewPage.open();
+        const fromId = await accountsOverviewPage.getFirstAccountId();
+
+        await use({
+            from: { id: fromId, balance: await accountsOverviewPage.getBalance(fromId) },
+            to: { id: toId, balance: await accountsOverviewPage.getBalance(toId) },
+        });
     },
 
     transferFundsPage: async ({ page, twoAccounts }, use) => {
@@ -121,9 +107,14 @@ export const test = base.extend<pages>({
         const context = await browser.newContext({ baseURL });
         const page = await context.newPage();
         await registerCustomer(page);
-        const account = await getFirstAccount(page);
+
+        const accountsOverviewPage = new AccountsOverviewPage(page);
+        await accountsOverviewPage.open();
+        const id = await accountsOverviewPage.getFirstAccountId();
+        const balance = await accountsOverviewPage.getBalance(id);
+
         await context.close();
-        await use(account);
+        await use({ id, balance });
     },
 });
 
