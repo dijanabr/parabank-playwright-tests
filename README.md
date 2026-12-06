@@ -90,8 +90,7 @@ docker run --rm --ipc=host --network qa -e TEST_ENV=docker -v "${PWD}/playwright
 
 ## With more time
 - **Test data through the API:** a small API client to create accounts and read balances, so UI tests use the UI only for the flow under test and run faster.
-- **More stable locators:** agree with the developers on `data-testid` attributes for the form fields and the accounts table, then replace the ID and `tr`/`td` locators.
-- **CI in a real project:** run the tests in the application's own pipeline against an environment built from each pull request: `@smoke` tests on Chromium on every pull request for fast feedback, the full suite on Chromium on merge to `main`, and a scheduled nightly run of all tests on all browsers, so a fresh report is ready when the team starts.
+- **CI strategy by tags and browsers:** tag the tests (`@smoke`, `@regression`), run `@smoke` on Chromium on every pull request for fast feedback, and add a scheduled nightly run of all tests on all browsers.
 - **Docker Compose:** start ParaBank and the tests with one command, the same locally and in CI, instead of separate `docker run` steps.
 - **Code quality:** ESLint with the Playwright plugin and a type-check step (`tsc --noEmit`) in CI.
 - **More coverage:** Bill Pay and Request Loan.
