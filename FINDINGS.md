@@ -13,7 +13,7 @@ Full reports – preconditions, steps, actual and expected results, screenshots 
 | [BUG-01 – #1](https://github.com/dijanabr/parabank-playwright-tests/issues/1) | Critical | High | A logged-in customer can view and transfer money from another customer's account by changing the account number in the request (broken access control, OWASP A01). | TC-12 | `tests/bugs/knownIssues.spec.ts` – "BUG-01" |
 | [BUG-02 – #2](https://github.com/dijanabr/parabank-playwright-tests/issues/2) | High | High | Transfer Funds accepts a negative amount and moves money in the reverse direction; the history records it as a Credit of -$50.00. | TC-07 | `tests/bugs/knownIssues.spec.ts` – "BUG-02" |
 
-**Why these two:** business risk. BUG-01 means direct financial loss and exposure of customer data. BUG-02 shows there is no amount validation in the UI or the API, and combined with BUG-01 it could pull money from any account.
+**Why these two:** Transfer Funds is the most critical and most risky feature of a banking system, and these two bugs are the most serious in it: in both, money moves the wrong way. BUG-01 means direct financial loss and exposure of customer data. BUG-02 shows there is no amount validation in the UI or the API, and combined with BUG-01 it could pull money from any account. The other findings are about validation and error messages, so they are listed without full reports.
 
 ## Other findings (not reported in full)
 

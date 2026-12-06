@@ -15,7 +15,7 @@ Manual test cases, Playwright E2E (UI) and API tests, and bug reports for the [P
 | API test (1) | `tests/api/` |
 | Tests that reproduce the reported bugs | `tests/bugs/` |
 
-**Result:** the main Transfer Funds flow works, but the server does not validate transfers – it accepts transfers from another customer's account, negative and zero amounts, amounts above the balance and transfers to the same account.
+**Result:** Transfer Funds was tested as the most critical feature of a banking app. Transfers between own accounts work, but there are two serious bugs. The most critical: by changing the account number in the URL, a customer can see another customer's account, and with a small script in the browser console can take money from it. The second: a negative amount reverses the transfer and takes money from the target account; real banking apps do not accept a minus sign, not even when pasted. The other findings are about amount validation: zero, amounts above the balance and the same account are accepted, and invalid input shows only a generic error in the UI.
 
 ## Automated tests
 
@@ -52,16 +52,18 @@ tests/       ui, api and bugs
 
 **Locators:** `getByRole` for buttons, links and headings; form fields by ID because they have no `<label>`; table rows and cells by `tr`/`td`.
 
-**Fixtures:** each test gets its page already open. A new customer is registered through the UI, logs out and signs in through the login form, so every test starts from a real sign-in. The Transfer Funds fixture also opens a second account first.
+**Fixtures:** each fixture also opens its page, so the test continues from the moment the page is open and contains only the steps of the flow under test. Every test is independent, uses its own fixtures and starts with its own sign-in, so a problem is easier to locate in that one test. In this simple implementation, data that a test only needs as a precondition, and whose creation is not the flow under test (for example a second account), is created through the UI inside a fixture, not through the API.
 
 **Test data**
-- A new customer per test with a unique username, so tests are independent, run in any order and work the same on every environment.
-- Static values in JSON per page (`data/`).
-- No cleanup: ParaBank has no API or UI to delete customers or accounts, and "Clean database" on the Admin page wipes the whole shared demo. In CI every run starts a new ParaBank container with a clean database.
+- A function in the fixtures generates a unique user from the current time and a random number, so every test has its own customer and the tests are independent.
+- Static test data is kept in JSON files in the `data/` folder.
+- No cleanup: there is no access to the database, and ParaBank has no UI or API to delete a single customer. "Clean database" on the Admin page would delete the data of all users of the public demo. The public demo also seems to be cleaned automatically: after some time, a previously created user can no longer log in. In CI every run starts a new ParaBank container with a clean database.
 
 **Environments:** one variable switches the whole suite – `TEST_ENV` = `public` (default) | `local` | `docker`. The URLs are in `data/environments.json`.
 
-**Bugs and known issues:** each reported bug has a GitHub issue with the full report and screenshots, a line in FINDINGS.md and a test in `tests/bugs/` marked with `test.fail()`. The suite stays green while the bug exists and flags the test once it is fixed. The issue links are kept in `data/knownIssues.json` and shown in the HTML report. Smaller findings are listed in FINDINGS.md without issues.
+**Bugs and known issues:** each reported bug has a GitHub issue with the full report and screenshots, a line in FINDINGS.md and an automated test. The bugs are automated, so the check stays for the future: once a bug is fixed, the test becomes part of the regression suite. While the bugs exist, their tests are kept in a separate folder, `tests/bugs/`, so they can be run on their own without tags. They are marked with `test.fail()`, so Playwright expects them to fail: in the terminal they are marked ✘, but they are counted as passed and shown green in the report. The issue links are kept in `data/knownIssues.json` and shown in the HTML report next to each test. When a bug is fixed, the test is reported in red, which shows that it needs action: remove `test.fail()`, move the test to the folder of its page, remove "BUG-XX:" from the title and the issue annotation, so it looks like the other tests, close the issue and remove its link from `data/knownIssues.json`.
+
+FINDINGS.md lists first the reported bugs, because they are the most important (Critical and High). The other findings were not reported as bugs to save time, but they were found during exploratory testing and the test case run, so they are listed to keep a record of them.
 
 ## Extras: Docker, CI and report
 
@@ -83,10 +85,11 @@ docker run --rm --ipc=host --network qa -e TEST_ENV=docker -v "${PWD}/playwright
 ```
 
 ## Notes
-- The public demo returned HTTP 500 on most pages on 4–5 Dec 2026, so testing started on the official `parasoft/parabank` Docker image. The test cases were re-run and both bugs confirmed on the public demo on 6 Dec 2026.
+- The public demo was not usable on Friday evening and Saturday (4–5 Dec 2026): most pages returned errors and new accounts could not be created. This affected how the work was done until the ParaBank Docker image was found: running the app locally made it possible to analyse the application, find the bugs, write the test cases and then the E2E and API tests.
+- On 6 Dec 2026, when the work was done, the public demo was available again: both bugs were reproduced there and the test cases were executed again to collect evidence.
+- The E2E and API tests were also run in the pipeline against the public demo: on 6 Dec 2026 the run took 6 minutes instead of about 1, 4 tests failed and 3 were flaky (on registration and slow page loads), because the unstable shared environment sometimes makes tests fail. To save time, the tests were not adapted further to the public environment; the default CI run uses a fresh ParaBank container.
 - Mobile was checked manually: ParaBank is not responsive (fixed-width layout), so there are no mobile test runs.
 - ParaBank occasionally rejects a registration ("This username already exists") for a new, unique username, more often when several customers register at the same time. CI retries a failed test once, so such a case is shown as flaky in the report.
-- A manual CI run against the public demo is possible but not stable: on 6 Dec 2026 it took 6 minutes and 4 tests failed and 3 were flaky (on registration and slow page loads) because the shared demo is slow and under load. The default CI run uses a fresh ParaBank container.
 
 ## With more time
 - **Test data through the API:** a small API client to create accounts and read balances, so UI tests use the UI only for the flow under test and run faster.
