@@ -1,5 +1,3 @@
-# Official Playwright image: Node.js, browsers and system dependencies included.
-# The version must match @playwright/test in package.json.
 FROM mcr.microsoft.com/playwright:v1.65.2-noble
 
 WORKDIR /app
