@@ -17,6 +17,8 @@ Full reports – preconditions, steps, actual and expected results, screenshots 
 
 ## Other findings (not reported in full)
 
+Findings 1–5 come from the failed test cases (evidence in `docs/evidence/`); finding 6 comes from exploratory testing of registration.
+
 | # | Finding | Severity | Where |
 | --- | --- | --- | --- |
 | 1 | A transfer larger than the available balance is accepted: $1000 from an account with $354.95 leaves the balance at **-$645.05** (Available Amount $0.00), with no "insufficient funds" check – a defect unless overdraft is an intended product rule. | High | Transfer Funds (TC-09) |
@@ -24,7 +26,4 @@ Full reports – preconditions, steps, actual and expected results, screenshots 
 | 3 | A transfer of $0.00 is accepted and recorded as a transaction. | Low | Transfer Funds (TC-08) |
 | 4 | An empty or non-numeric amount is rejected by the API with a clear `400` message ("Required parameter 'amount' is not present." / "Failed to convert 'amount' with value: 'abc'"), but the UI shows only the generic "Error! An internal error has occurred and has been logged." and has no field validation. | Low | Transfer Funds (TC-05, TC-06) |
 | 5 | Opening a protected page without a session (e.g. `transfer.htm` after Log Out) shows the generic "Error! An internal error has occurred and has been logged." instead of redirecting to the login page. The transfer form is not usable, so no data is exposed. | Low | Transfer Funds (TC-11) |
-| 6 | Registration accepts a second customer with the same SSN and personal data as an existing one (e.g. usernames `dijanab` and `dijanaB`), so one person can have several customer records. | Medium | Register |
-| 7 | When the accounts API fails, `showError()` throws `ReferenceError: error is not defined`, so the user gets no error message (reproduced on the public demo on 5 Dec 2026). | Medium | Open New Account |
-| 8 | A new account shows a $515.50 balance with no transaction in its history, so the balance cannot be traced. | Medium | Account Activity |
-| 9 | The transaction search API does not validate its input (impossible date `13-45-2026`, start date after end date, negative amount `-5` all return `200 []`) and returns an HTML error page instead of a JSON 404 for an unknown account ID. | Low | API: `/transactions/...`, `/accounts/{id}/transactions` |
+| 6 | Registration accepts a second customer with the same SSN and personal data as an existing one (e.g. usernames `dijanab` and `dijanaB`), so one person can have several customer records. Confirmed on the public demo on 6 Dec 2026: customers 17540 and 17762 have the same name, address and SSN. | Medium | Register |
